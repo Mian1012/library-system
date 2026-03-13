@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>CEC Library Entry System</title>
+
+<style>
+
+:root{
+--cec-blue:#003366;
+--cec-gold:#D4AF37;
+--light-gray:#f4f6f9;
+--text-dark:#333;
+--success:#28a745;
+--danger:#dc3545;
+--warning:#ffc107;
+}
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body{
+background:linear-gradient(135deg,var(--light-gray),#e8ecf4);
+min-height:100vh;
+display:flex;
+flex-direction:column;
+color:var(--text-dark);
+padding:20px;
+}
+
+header{
+background:linear-gradient(135deg,var(--cec-blue),#004488);
+color:white;
+padding:20px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+border-radius:0 0 20px 20px;
+box-shadow:0 10px 30px rgba(0,0,0,0.2);
+margin-bottom:30px;
+}
+
+.brand{
+display:flex;
+align-items:center;
+gap:15px;
+}
+
+.cec-logo{
+width:80px;
+height:80px;
+border-radius:50%;
+border:4px solid var(--cec-gold);
+background:white;
+object-fit:contain;
+}
+
+.header-title{
+text-align:center;
+}
+
+.header-title h1{
+font-size:26px;
+letter-spacing:2px;
+}
+
+#clock{
+font-size:20px;
+font-weight:bold;
+font-family:monospace;
+background:rgba(255,255,255,0.2);
+padding:10px 20px;
+border-radius:10px;
+}
+
+.login-overlay,
+.change-pass-overlay{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.8);
+display:flex;
+align-items:center;
+justify-content:center;
+z-index:1000;
+}
+
+.login-modal,
+.change-pass-modal{
+background:white;
+padding:40px;
+border-radius:20px;
+box-shadow:0 20px 60px rgba(0,0,0,0.3);
+max-width:450px;
+width:90%;
+text-align:center;
+}
+
+.change-pass-modal{
+max-width:500px;
+}
+
+.login-modal h2,
+.change-pass-modal h2{
+color:var(--cec-blue);
+margin-bottom:30px;
+}
+
+.login-input,
+.change-pass-input{
+width:100%;
+padding:15px;
+margin-bottom:20px;
+border:2px solid #ddd;
+border-radius:10px;
+font-size:16px;
+box-sizing:border-box;
+}
+
+.login-btn,
+.change-pass-btn{
+width:100%;
+padding:15px;
+border:none;
+border-radius:10px;
+font-size:16px;
+font-weight:bold;
+cursor:pointer;
+margin-bottom:10px;
+}
+
+.login-btn{
+background:var(--cec-blue);
+color:white;
+}
+
+.change-pass-btn-save{
+background:var(--success);
+color:white;
+}
+
+.change-pass-btn-cancel{
+background:#6c757d;
+color:white;
+}
+
+.login-btn:hover,
+.change-pass-btn:hover{
+opacity:0.9;
+}
+
+.lock-status{
+position:fixed;
+top:20px;
+right:20px;
+padding:10px 20px;
+border-radius:10px;
+font-weight:bold;
+font-size:14px;
+z-index:999;
+}
+
+.locked{
+background:var(--danger);
+color:white;
+animation:pulse 2s infinite;
+}
+
+.unlocked{
+background:var(--success);
+color:white;
+}
+
+@keyframes pulse{
+0%,100%{opacity:1;}
+50%{opacity:0.7;}
+}
+
+main.locked .control-panel,
+main.locked .records-section{
+filter:blur(3px);
+pointer-events:none;
+}
+
+main.locked::before{
+content:"🔒 SYSTEM LOCKED - ADMIN LOGIN REQUIRED";
+position:fixed;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+background:rgba(220,53,69,0.95);
+color:white;
+padding:30px 40px;
+border-radius:20px;
+font-size:24px;
+font-weight:bold;
+text-align:center;
+z-index:998;
+box-shadow:0 20px 60px rgba(0,0,0,0.5);
+}
+
+main{
+flex:1;
+max-width:1200px;
+margin:auto;
+width:100%;
+transition:filter 0.3s ease;
+}
+
+.control-panel{
+background:white;
+padding:30px;
+border-radius:15px;
+box-shadow:0 10px 30px rgba(0,0,0,0.1);
+margin-bottom:30px;
+border-left:6px solid var(--cec-blue);
+}
+
+.control-panel h2{
+margin-bottom:20px;
+color:var(--cec-blue);
+}
+
+.input-group{
+display:flex;
+gap:15px;
+flex-wrap:wrap;
+margin-bottom:20px;
+}
+
+.input-field{
+flex:1;
+padding:14px;
+border:2px solid #ddd;
+border-radius:10px;
+font-size:16px;
+min-width:250px;
+}
+
+.action-buttons{
+display:flex;
+gap:10px;
+}
+
+button{
+padding:14px 25px;
+border:none;
+border-radius:10px;
+cursor:pointer;
+font-weight:bold;
+color:white;
+font-size:15px;
+transition:opacity 0.3s;
+}
+
+.btn-in{background:var(--success);}
+.btn-out{background:var(--danger);}
+.btn-clear{background:var(--warning);color:black;}
+.btn-logout{background:#6c757d;}
+.btn-change-pass{
+background:var(--cec-gold);
+color:#333;
+}
+
+button:hover{
+opacity:0.9;
+}
+
+#message{
+margin-top:10px;
+padding:12px;
+border-radius:8px;
+background:#f1f1f1;
+}
+
+.message-success{
+background:#d4edda;
+color:#155724;
+}
+
+.message-error{
+background:#f8d7da;
+color:#721c24;
+}
+
+.records-section{
+background:white;
+padding:30px;
+border-radius:15px;
+box-shadow:0 10px 30px rgba(0,0,0,0.1);
+}
+
+.records-section h2{
+color:var(--cec-blue);
+margin-bottom:20px;
+border-bottom:3px solid var(--cec-gold);
+padding-bottom:10px;
+}
+
+.stats{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+gap:20px;
+margin-bottom:20px;
+}
+
+.stat-card{
+background:#f8f9fc;
+padding:20px;
+border-radius:10px;
+text-align:center;
+}
+
+.stat-number{
+font-size:35px;
+font-weight:bold;
+color:var(--cec-blue);
+}
+
+.table-container{
+overflow-x:auto;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+}
+
+th,td{
+padding:12px;
+border-bottom:1px solid #eee;
+text-align:left;
+}
+
+th{
+background:var(--cec-blue);
+color:white;
+}
+
+.status-badge{
+padding:5px 12px;
+border-radius:20px;
+font-size:14px;
+font-weight:bold;
+}
+
+.status-in{
+background:#d4edda;
+color:#155724;
+}
+
+.status-out{
+background:#f8d7da;
+color:#721c24;
+}
+
+.admin-controls{
+background:#f8f9fc;
+padding:20px;
+border-radius:10px;
+margin-bottom:20px;
+border-left:4px solid var(--cec-gold);
+display:flex;
+gap:15px;
+align-items:center;
+flex-wrap:wrap;
+}
+
+#adminStatus{
+font-weight:bold;
+color:var(--cec-blue);
+}
+
+footer{
+text-align:center;
+margin-top:30px;
+padding:20px;
+color:#666;
+}
+
+/* MOBILE RESPONSIVE */
+
+@media(max-width:768px){
+
+header{
+flex-direction:column;
+gap:10px;
+text-align:center;
+}
+
+.header-title h1{
+font-size:20px;
+}
+
+#clock{
+font-size:18px;
+}
+
+.input-group,
+.admin-controls{
+flex-direction:column;
+}
+
+.action-buttons{
+flex-direction:column;
+width:100%;
+}
+
+.action-buttons button{
+width:100%;
+}
+
+.stats{
+grid-template-columns:1fr;
+}
+
+.lock-status{
+position:relative;
+top:auto;
+right:auto;
+margin:10px 0;
+}
+
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- Login Overlay -->
+<div id="loginOverlay" class="login-overlay">
+<div class="login-modal">
+<h2>🔐 Admin Login Required</h2>
+<p>Enter admin credentials to access the system:</p>
+<input type="password" id="adminPassword" class="login-input" placeholder="Enter Password">
+<button class="login-btn" onclick="loginAdmin()">Login</button>
+<p style="font-size:12px;color:#666;margin-top:20px;">Contact system administrator for credentials</p>
+</div>
+</div>
+
+<!-- Change Password Overlay -->
+<div id="changePassOverlay" class="change-pass-overlay" style="display:none;">
+<div class="change-pass-modal">
+<h2>🔧 Change Admin Password</h2>
+<p>Enter current password and new password:</p>
+<input type="password" id="currentPass" class="change-pass-input" placeholder="Current Password">
+<input type="password" id="newPass" class="change-pass-input" placeholder="New Password">
+<input type="password" id="confirmNewPass" class="change-pass-input" placeholder="Confirm New Password">
+<div style="display:flex;gap:10px;">
+<button class="change-pass-btn change-pass-btn-save" onclick="changePassword()">Save New Password</button>
+<button class="change-pass-btn change-pass-btn-cancel" onclick="closeChangePass()">Cancel</button>
+</div>
+<p style="font-size:12px;color:#666;margin-top:10px;">Password must be at least 6 characters</p>
+</div>
+</div>
+
+<!-- Lock Status Indicator -->
+<div id="lockStatus" class="lock-status locked">🔒 LOCKED</div>
+
+<header>
+
+<div class="brand">
+<img src="logo.png" class="cec-logo">
+</div>
+
+<div class="header-title">
+<h1>CEBU EASTERN COLLEGE</h1>
+</div>
+
+<div id="clock">00:00:00</div>
+
+</header>
+
+<main id="mainContent">
+
+<section class="control-panel">
+
+<h2>Student Access Control</h2>
+
+<div class="admin-controls" id="adminControls" style="display:none;">
+<div>
+<span id="adminStatus">👤 Admin: </span>
+<span id="adminName">Unknown</span>
+</div>
+<button class="btn-change-pass" onclick="openChangePass()" title="Change Password">🔧 Change Password</button>
+<button class="btn-logout" onclick="logoutAdmin()">Logout</button>
+</div>
+
+<div class="input-group">
+
+<input type="text" id="studentName" class="input-field" placeholder="Enter Student Full Name">
+
+<input type="text" id="studentId" class="input-field" placeholder="Enter Student ID">
+
+<div class="action-buttons">
+
+<button class="btn-in" onclick="recordTime('IN')">Time In</button>
+
+<button class="btn-out" onclick="recordTime('OUT')">Time Out</button>
+
+<button class="btn-clear" onclick="clearAllRecords()">Clear All</button>
+
+</div>
+
+</div>
+
+<p id="message">Enter Name and ID then press Time In or Time Out.</p>
+
+</section>
+
+<section class="records-section">
+
+<h2>Entry Records <span id="recordCount">(0)</span></h2>
+
+<div class="stats">
+
+<div class="stat-card">
+<div class="stat-number" id="totalRecords">0</div>
+<div>Total Records</div>
+</div>
+
+<div class="stat-card">
+<div class="stat-number" id="timeIns">0</div>
+<div>Time Ins</div>
+</div>
+
+<div class="stat-card">
+<div class="stat-number" id="timeOuts">0</div>
+<div>Time Outs</div>
+</div>
+
+</div>
+
+<div class="table-container">
+
+<table>
+
+<thead>
+<tr>
+<th>Student Name</th>
+<th>ID</th>
+<th>Action</th>
+<th>Date & Time</th>
+</tr>
+</thead>
+
+<tbody id="recordTableBody"></tbody>
+
+</table>
+
+</div>
+
+</section>
+
+</main>
+
+<footer>
+
+© 2026 Cebu Eastern College Library Services
+
+</footer>
+
+<script>
+
+function updateClock(){
+const now=new Date();
+document.getElementById("clock").innerText=now.toLocaleTimeString();
+}
+
+setInterval(updateClock,1000);
+updateClock();
+
+let records=JSON.parse(localStorage.getItem("cecLibraryRecords"))||[];
+let isLoggedIn=false;
+let currentAdmin="";
+
+// Admin credentials - STORED IN LOCALSTORAGE
+function getAdminPassword(){
+return localStorage.getItem("cecAdminPassword") || "admin123";
+}
+
+function setAdminPassword(password){
+localStorage.setItem("cecAdminPassword", password);
+}
+
+function saveRecords(){
+localStorage.setItem("cecLibraryRecords",JSON.stringify(records));
+}
+
+function saveLoginStatus(){
+localStorage.setItem("cecAdminLoggedIn",isLoggedIn);
+localStorage.setItem("cecCurrentAdmin",currentAdmin);
+}
+
+function loadLoginStatus(){
+isLoggedIn=localStorage.getItem("cecAdminLoggedIn")==="true";
+currentAdmin=localStorage.getItem("cecCurrentAdmin")||"";
+
+if(isLoggedIn){
+updateLockStatus();
+document.getElementById("adminName").textContent=currentAdmin;
+document.getElementById("adminControls").style.display="flex";
+}
+}
+
+function updateLockStatus(){
+const main=document.getElementById("mainContent");
+const lockStatus=document.getElementById("lockStatus");
+const adminControls=document.getElementById("adminControls");
+
+if(isLoggedIn){
+main.classList.remove("locked");
+lockStatus.textContent="✅ UNLOCKED";
+lockStatus.className="lock-status unlocked";
+adminControls.style.display="flex";
+document.getElementById("loginOverlay").style.display="none";
+document.getElementById("changePassOverlay").style.display="none";
+} else {
+main.classList.add("locked");
+lockStatus.textContent="🔒 LOCKED";
+lockStatus.className="lock-status locked";
+adminControls.style.display="none";
+document.getElementById("loginOverlay").style.display="flex";
+}
+}
+
+function loginAdmin(){
+const password=document.getElementById("adminPassword").value;
+const adminName=prompt("Enter your name:");
+
+if(!adminName){
+return;
+}
+
+if(password===getAdminPassword() && adminName.trim()){
+isLoggedIn=true;
+currentAdmin=adminName.trim();
+saveLoginStatus();
+updateLockStatus();
+loadRecords();
+document.getElementById("adminPassword").value="";
+showMessage("✅ Login successful!", "success");
+} else {
+showMessage("❌ Invalid password!", "error");
+document.getElementById("adminPassword").value="";
+}
+}
+
+function openChangePass(){
+document.getElementById("changePassOverlay").style.display="flex";
+document.getElementById("currentPass").focus();
+document.getElementById("currentPass").value="";
+document.getElementById("newPass").value="";
+document.getElementById("confirmNewPass").value="";
+}
+
+function closeChangePass(){
+document.getElementById("changePassOverlay").style.display="none";
+}
+
+function changePassword(){
+const currentPass=document.getElementById("currentPass").value;
+const newPass=document.getElementById("newPass").value;
+const confirmPass=document.getElementById("confirmNewPass").value;
+
+if(currentPass !== getAdminPassword()){
+showMessage("❌ Current password is incorrect!", "error");
+document.getElementById("currentPass").focus();
+return;
+}
+
+if(newPass.length < 6){
+showMessage("❌ New password must be at least 6 characters!", "error");
+document.getElementById("newPass").focus();
+return;
+}
+
+if(newPass !== confirmPass){
+showMessage("❌ Passwords do not match!", "error");
+document.getElementById("confirmNewPass").focus();
+return;
+}
+
+if(newPass === currentPass){
+showMessage("❌ New password must be different from current!", "error");
+return;
+}
+
+// Update password
+setAdminPassword(newPass);
+closeChangePass();
+showMessage("✅ Password changed successfully!", "success");
+}
+
+function logoutAdmin(){
+if(confirm("Logout and lock the system?")){
+isLoggedIn=false;
+currentAdmin="";
+saveLoginStatus();
+updateLockStatus();
+}
+}
+
+function showMessage(text, type){
+const msg=document.getElementById("message");
+msg.textContent=text;
+msg.className=`message-${type}`;
+}
+
+function loadRecords(){
+if(!isLoggedIn) return;
+
+const tbody=document.getElementById("recordTableBody");
+tbody.innerHTML="";
+
+document.getElementById("totalRecords").textContent=records.length;
+document.getElementById("recordCount").textContent="("+records.length+")";
+
+let ins=records.filter(r=>r.action==="IN").length;
+let outs=records.filter(r=>r.action==="OUT").length;
+
+document.getElementById("timeIns").textContent=ins;
+document.getElementById("timeOuts").textContent=outs;
+
+records.slice(0,50).forEach(record=>{
+
+const row=document.createElement("tr");
+
+row.innerHTML=`
+<td>${record.name}</td>
+<td>${record.id}</td>
+<td><span class="status-badge status-${record.action.toLowerCase()}">${record.action}</span></td>
+<td>${record.timestamp}</td>
+`;
+
+tbody.appendChild(row);
+
+});
+}
+
+function recordTime(action){
+if(!isLoggedIn){
+alert("🔒 Please login as admin first!");
+return;
+}
+
+const name=document.getElementById("studentName").value.trim();
+const id=document.getElementById("studentId").value.trim();
+
+if(!name||!id){
+showMessage("Enter student name and ID!", "error");
+return;
+}
+
+const timestamp=new Date().toLocaleString();
+
+records.unshift({name,id,action,timestamp});
+
+saveRecords();
+loadRecords();
+
+document.getElementById("studentName").value="";
+document.getElementById("studentId").value="";
+
+showMessage(`${name} (${id}) recorded ${action}`, "success");
+}
+
+function clearAllRecords(){
+if(!isLoggedIn){
+alert("🔒 Admin login required!");
+return;
+}
+
+if(confirm("Delete all records?")){
+records=[];
+saveRecords();
+loadRecords();
+showMessage("All records cleared!", "success");
+}
+}
+
+// Load initial state
+loadLoginStatus();
+if(isLoggedIn) loadRecords();
+
+// Keyboard shortcuts
+document.getElementById("adminPassword").addEventListener("keypress",function(e){
+if(e.key==="Enter") loginAdmin();
+});
+
+document.getElementById("currentPass").addEventListener("keypress",function(e){
+if(e.key==="Enter") document.getElementById("newPass").focus();
+});
+
+document.getElementById("newPass").addEventListener("keypress",function(e){
+if(e.key==="Enter") document.getElementById("confirmNewPass").focus();
+});
+
+document.getElementById("confirmNewPass").addEventListener("keypress",function(e){
+if(e.key==="Enter") changePassword();
+});
+
+</script>
+
+</body>
+</html>
